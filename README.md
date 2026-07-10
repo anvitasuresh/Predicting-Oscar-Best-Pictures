@@ -1,20 +1,88 @@
-This is your group repo for your final project for COGS108.
+# Predicting Oscar Best Picture Winners
 
-This repository is private, and is only visible to the course instructors and your group mates; it is not visible to anyone else.
+Can you predict which film will win Best Picture from its nominee pool? This project builds and evaluates classification models on historical Oscar data, testing which features — number of nominations, IMDB rating, Rotten Tomatoes score, release month, genre — are the strongest predictors of winning.
 
-Template notebooks for each component are provided. Only work on the notebook prior to its due date. After each submission is due, move onto the next notebook (For example, after the proposal is due, start working in the Data Checkpoint notebook). 
+**Course:** COGS 108 — Data Science in Practice, UC San Diego
 
-This repository will be frozen on the final project due date. No further changes can be made after that time.
+---
 
-Your project proposal and final project will be graded based solely on the corresponding project notebooks in this repository.
+## Research Question
 
-Template Jupyter notebooks have been included, with your group number replacing the XXX in the following file names. For each due date, make sure you have a notebook present in this repository by each due date with the following name (where XXX is replaced by your group number):
+> Which variables best predict whether an Oscar-nominated film will win Best Picture, and can we build a classifier that outperforms random chance?
 
-- `ProjectProposal_groupXXX.ipynb`
-- `DataCheckpoint_groupXXX.ipynb`
-- `EDACheckpoint_groupXXX.ipynb`
-- `FinalProject_groupXXX.ipynb`
+**Hypothesis:** Number of Oscar nominations across all categories will be the strongest predictor of winning Best Picture.
 
-This is *your* repo. You are free to manage the repo as you see fit, edit this README, add data files, add scripts, etc. So long as there are the four files above on due dates with the required information, the rest is up to you all. 
+---
 
-Also, you are free and encouraged to share this project after the course and to add it to your portfolio. Just be sure to fork it to your GitHub at the end of the quarter!
+## Data
+
+Two datasets merged on movie title:
+
+| Dataset | Source | Size | Key Variables |
+|---|---|---|---|
+| **Academy Awards Nominees & Winners** (1927–present) | [DataHub](https://datahub.io/rufuspollock/oscars-nominees-and-winners) | 11,058 rows | year, category, nominee, winner status |
+| **Oscar Best Picture Movies** | [Kaggle](https://www.kaggle.com/datasets/martinmraz07/oscar-movies) | 571 rows | genres, studio, release date, IMDB rating, Rotten Tomatoes rating, runtime |
+
+**Processing:** Filtered to years ≥ 1962, merged on title, created binary target variable (1 = winner, 0 = nominee), dropped low-signal features. The merged dataset is heavily class-imbalanced — many nominees, very few winners each year — which required balancing before classification.
+
+---
+
+## Methods
+
+### Exploratory Analysis
+- Genre distribution among winners vs. nominees
+- Release month patterns (winners skew heavily toward Nov–Dec)
+- Correlation matrix across numeric features
+- Nomination count distributions by outcome
+
+### Classification
+- **Logistic Regression** — predicts winner/nominee from individual and combined features
+- **80/20 train-test split**
+- **Dataset balancing** via downsampling the majority class (nominees) to address the severe class imbalance
+- Evaluated with accuracy, confusion matrix, and qualitative error analysis
+
+---
+
+## Results
+
+| Feature(s) | Test Accuracy |
+|---|---|
+| Number of nominations | **79%** |
+| IMDB rating | 54% |
+| Release month | 39% |
+| Nominations + IMDB (balanced) | 75% |
+
+**The hypothesis was confirmed.** Number of Oscar nominations across all categories is by far the strongest single predictor. Films that receive many nominations (across acting, directing, writing, technical categories) are disproportionately likely to win Best Picture.
+
+IMDB rating showed weak predictive power — audience scores alone don't predict Academy votes. Release month was the weakest predictor, though winners are concentrated in late-year releases.
+
+Balancing the dataset improved the combined model's recall for winners (fewer false negatives), at the cost of some overall accuracy.
+
+---
+
+## Key Findings
+
+- **Drama is the dominant winner genre** — comedies, action, and horror films rarely win
+- **November–December releases dominate** the winner pool; summer blockbusters rarely convert nominations to wins
+- **Nomination count outperforms all other signals** — a film nominated in 10+ categories is far more likely to win than one nominated in 3, regardless of ratings
+- The confusion matrix showed the model is more prone to **false negatives** (missing actual winners) than false positives — winning is rare enough that the model is conservative
+
+---
+
+## Project Structure
+
+```
+Predicting-Oscar-Best-Pictures/
+├── ProjectProposal_Group101_FA23.ipynb   # research question and plan
+├── DataCheckpoint_Group101_FA23.ipynb    # data collection and cleaning
+├── EDACheckpoint_Group101_FA23.ipynb     # exploratory data analysis
+├── FinalProject_Group101_FA23.ipynb      # full analysis and models
+├── data_csv.csv                          # merged cleaned dataset
+└── oscars_df.csv                         # raw Oscar nominees/winners data
+```
+
+---
+
+## Tech Stack
+
+Python · pandas · scikit-learn · matplotlib · seaborn
